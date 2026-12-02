@@ -211,8 +211,12 @@ npm run serve
 ```powershell
 npm run test:relay      # 中继协议测试，23 项
 npm run test:browser    # 双账户浏览器 E2E，23 项
+npm run test:store      # 存储隔离与文件重载回归
 npm run test:desktop    # Electron 桌面端冒烟，13 项
+npm run test:ui         # “微信习惯对齐”界面自检
 ```
+
+`npm test` 会依次执行中继、存储隔离、浏览器 E2E 与桌面冒烟。
 
 浏览器测试使用系统 Edge/Chrome。测试会启动随机端口的中继与静态服务器，生成截图到 `dist/screenshots/`。
 
@@ -232,7 +236,7 @@ npm run test:desktop    # Electron 桌面端冒烟，13 项
 
 ## 安全模型与限制
 
-密语不是“匿名 Guaranteed”工具，使用前请理解以下边界。完整说明见 [docs/SECURITY.md](docs/SECURITY.md)。
+密语不是“匿名 Guaranteed”工具，使用前请理解以下边界。完整协议与实现见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
 - 私聊使用 NIP-59 + NIP-44 端到端加密；中继能看到发送时间、收件人公钥和事件大小，但看不到正文。
 - 未设置密码的群聊是公开群聊，任何知道群聊 ID 的人都能订阅和阅读。
@@ -250,7 +254,6 @@ npm run test:desktop    # Electron 桌面端冒烟，13 项
 - [Android 构建、安装与签名](docs/ANDROID.md)
 - [PWA 部署与安装](docs/PWA.md)
 - [协议与实现架构](docs/ARCHITECTURE.md)
-- [安全模型](docs/SECURITY.md)
 
 ## 许可
 

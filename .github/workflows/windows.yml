@@ -39,6 +39,9 @@ jobs:
         run: |
           # app/www is already referenced via extraResources in package.json
 
+      - name: Desktop smoke test
+        run: npm run --prefix .. test:desktop
+
       - name: Build portable EXE
         run: npm run dist
 

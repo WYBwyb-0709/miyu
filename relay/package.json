@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A production-quality Nostr relay implementing NIP-01, NIP-09, NIP-11, NIP-40, NIP-42 and NIP-45",
+  "description": "A Nostr relay implementing NIP-01, NIP-09, NIP-11, NIP-40 and NIP-45",
   "main": "src/server.js",
   "engines": {
     "node": ">=22.5.0"
@@ -11,13 +11,13 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node --test test.js"
+    "test": "node ../scripts/test-relay.mjs"
   },
   "keywords": [
     "nostr",
     "relay",
     "websocket",
-    "sqlite"
+    "jsonl"
   ],
   "license": "MIT",
   "dependencies": {

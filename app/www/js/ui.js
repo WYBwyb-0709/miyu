@@ -820,6 +820,9 @@
     } catch { added = 0; }
     room.loadingOlder = false;
     if (added > 0) room.renderLimit = Math.min(5000, limit + Math.max(WINDOW_STEP, added));
+    else if (!room.remoteExhausted && MY.net.status().connected) {
+      toast('加载更早消息失败，请检查网络后重试');
+    }
     preserveScroll = true;
     invalidateRender();
     scheduleRender();

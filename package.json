@@ -14,7 +14,8 @@
     "test:browser": "node tests/smoke.mjs",
     "test:store": "node tests/store-room-isolation.mjs",
     "test:desktop": "node tests/desktop-smoke.mjs",
-    "test": "node scripts/test-relay.mjs && node tests/smoke.mjs && node tests/store-room-isolation.mjs",
+    "test:ui": "node tests/verify-wechat-ui.mjs",
+    "test": "node scripts/test-relay.mjs && node tests/store-room-isolation.mjs && node tests/smoke.mjs && node tests/desktop-smoke.mjs",
     "android:sync": "cap sync android"
   },
   "keywords": [

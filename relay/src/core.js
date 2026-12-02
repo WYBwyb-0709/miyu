@@ -10,6 +10,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  renameSync,
   statSync,
   unlinkSync,
   writeFileSync,
@@ -188,9 +189,14 @@ export async function startRelay(options = {}) {
       for (const [id, by] of tombstones) lines.push(JSON.stringify({ type: 'delete', ids: [id], by }));
       const tmp = dataFile + '.tmp';
       writeFileSync(tmp, lines.join('\n') + (lines.length ? '\n' : ''), 'utf8');
-      try { unlinkSync(dataFile); } catch { /* 忽略 */ }
-      try { copyFileSync(tmp, dataFile); } catch { /* 忽略 */ }
-      try { unlinkSync(tmp); } catch { /* 忽略 */ }
+      try {
+        // 原子替换：先写临时文件，再 rename 覆盖，避免“先删后复制”期间崩溃丢整个事件库
+        renameSync(tmp, dataFile);
+      } catch {
+        // 个别平台/文件系统不支持覆盖式 rename 时回退，但仍先保证临时文件完整
+        try { copyFileSync(tmp, dataFile); } catch { /* 忽略 */ }
+        try { unlinkSync(tmp); } catch { /* 忽略 */ }
+      }
     } catch (e) { log('[relay] compact failed:', e.message); }
   }
 

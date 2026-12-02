@@ -97,12 +97,19 @@
   function trimEvents(room) {
     if (room.events.length <= MAX_ROOM_EVENTS) return;
     const drop = room.events.splice(0, room.events.length - MAX_ROOM_EVENTS);
+    const staleIds = [];
     for (const item of drop) {
       if (item.downloadUrl) {
         try { URL.revokeObjectURL(item.downloadUrl); } catch { /* 忽略 */ }
         room.blobUrls.delete(item.downloadUrl);
       }
+      const id = item.ev && item.ev.id;
+      if (!id || typeof id !== 'string' || id.startsWith('local-')) continue;
+      staleIds.push(id);
+      if (item.fileMeta) MY.store.deleteBlob(id).catch(() => {});
     }
+    /* 同步删除持久层，避免重启后把已裁剪的历史全量回灌、文件 blob 变成孤儿 */
+    for (const id of staleIds) MY.store.removeEvent(room.id, id).catch(() => {});
   }
 
   function setHidden(room, id) {
