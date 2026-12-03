@@ -396,8 +396,21 @@ function createWindow() {
     }, 800);
   });
 
-  mainWindow.webContents.on('did-fail-load', (_e, code, desc) => {
-    console.error('[miyu] 加载错误:', code, desc);
+  mainWindow.webContents.on('did-fail-load', (_e, code, desc, url, isMainFrame) => {
+    if (isMainFrame === false) return;
+    console.error('[miyu] 加载错误:', code, desc, url);
+    if (code === -3 || String(url || '').startsWith('data:')) return; // 主动中断或错误页自身，避免递归
+    const safe = String(desc || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>密语</title>
+<style>
+  html,body{height:100%;margin:0;background:#ededed;color:#1f2328;font:14px/1.7 "Segoe UI","Microsoft YaHei",sans-serif}
+  main{max-width:560px;margin:12vh auto;padding:32px 36px;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+  h1{margin:0 0 12px;font-size:20px;color:#07c160}
+  p{margin:8px 0;color:#57606a}
+  .code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#8a8a8a;word-break:break-all}
+</style>
+<body><main><h1>页面加载失败</h1><p>请关闭应用后重新启动。若仍然失败，请确认安装目录完整，或重新解压便携版。</p><p class="code">错误 ${code}：${safe}</p></main></body></html>`;
+    mainWindow.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html)).catch(() => {});
   });
 }
 
