@@ -53,6 +53,7 @@ try {
   ok(cfg.platform === 'win32', '识别 Windows 平台');
 
   console.log('2. 创建账户与发送消息');
+  await page.click('#btnGotoAccount');
   await page.fill('#createUsername', '桌面测试');
   await page.fill('#createPassword', 'desk-pass-1');
   await page.fill('#createPasswordConfirm', 'desk-pass-1');

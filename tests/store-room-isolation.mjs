@@ -165,6 +165,7 @@ async function runFileReloadCase(browser, site, relayUrl) {
   }, relayUrl);
   await page.goto(site.url + '/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.MY && document.getElementById('btnCreateSubmit'), null, { timeout: 20000 });
+  await page.click('#btnGotoAccount');
   await page.fill('#createUsername', 'file-reload');
   await page.fill('#createPassword', 'pass-1234');
   await page.fill('#createPasswordConfirm', 'pass-1234');

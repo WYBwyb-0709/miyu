@@ -99,6 +99,7 @@ function attach(page, name) {
 async function makeAccount(page, url, name, password) {
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.MY && MY.state && document.getElementById('btnCreateSubmit'), null, { timeout: 20000 });
+  await page.click('#btnGotoAccount');
   await page.fill('#createUsername', name);
   await page.fill('#createPassword', password);
   await page.fill('#createPasswordConfirm', password);

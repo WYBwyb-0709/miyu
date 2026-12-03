@@ -12,7 +12,6 @@
   let bound = false;
   let statusTimer = null;
   let roomModalMode = 'new';
-  let contactModalMode = 'contact';
   let nativeReady = false;
 
   function toast(text, ms) { MY.ui.toast(text, ms); }
@@ -199,19 +198,21 @@
 
   /* ── 联系人 / 私聊 ── */
 
-  function openContactModal(mode) {
-    contactModalMode = mode === 'dm' ? 'dm' : 'contact';
+  function openContactModal() {
     const title = $('contactModalTitle');
     const desc = $('contactModalDesc');
     const btn = $('btnSaveContact');
     const pub = $('contactPubkey');
-    const alias = $('contactAlias');
+    const my = $('contactMyCode');
     const err = $('contactError');
-    if (title) title.textContent = contactModalMode === 'dm' ? '发起私聊' : '添加联系人';
-    if (desc) desc.textContent = '粘贴对方的 64 位 Nostr 公钥。对方不需要在线，公钥即地址。';
-    if (btn) btn.textContent = contactModalMode === 'dm' ? '开始私聊' : '保存联系人';
+    if (title) title.textContent = '加好友';
+    if (desc) desc.textContent = '粘贴好友码（npub 或 64 位公钥），添加后直接开始私聊。对方不需要在线。';
+    if (btn) btn.textContent = '添加并私聊';
     if (pub) pub.value = '';
-    if (alias) alias.value = '';
+    if (my) {
+      try { my.value = MiyuVendor.nip19 ? MiyuVendor.nip19.npubEncode(S.pub) : S.pub; }
+      catch { my.value = S.pub; }
+    }
     if (err) err.textContent = '';
     if ($('contactOverlay')) $('contactOverlay').classList.remove('hidden');
     setTimeout(() => { try { pub.focus(); } catch { /* 忽略 */ } }, 50);
@@ -219,25 +220,31 @@
 
   async function submitContactModal() {
     const pubEl = $('contactPubkey');
-    const aliasEl = $('contactAlias');
     const err = $('contactError');
     const btn = $('btnSaveContact');
     if (!pubEl || !err || !btn) return;
-    const pub = pubEl.value.trim().toLowerCase();
-    const alias = aliasEl ? aliasEl.value.trim().slice(0, 24) : '';
+    const raw = pubEl.value.trim();
     err.textContent = '';
-    if (!/^[0-9a-f]{64}$/.test(pub)) { err.textContent = '公钥应为 64 位十六进制字符串'; return; }
-    if (pub === S.pub) { err.textContent = '不能添加自己为联系人'; return; }
+    let pub = raw;
+    if (/^npub1/i.test(raw)) {
+      try {
+        const dec = MiyuVendor.nip19 && MiyuVendor.nip19.decode(raw);
+        if (!dec || dec.type !== 'npub') throw new Error('bad npub');
+        pub = dec.data;
+      } catch {
+        err.textContent = '好友码格式不正确';
+        return;
+      }
+    }
+    pub = String(pub).toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(pub)) { err.textContent = '请输入 npub 或 64 位十六进制公钥'; return; }
+    if (pub === S.pub) { err.textContent = '不能添加自己为好友'; return; }
     btn.disabled = true;
     try {
-      P.upsertContact(pub, { name: alias, saved: true, lastAt: Math.floor(Date.now() / 1000) });
+      P.upsertContact(pub, { name: '', saved: true, lastAt: Math.floor(Date.now() / 1000) });
       $('contactOverlay').classList.add('hidden');
-      if (contactModalMode === 'dm') {
-        await MY.chat.openDM(pub, alias);
-      } else {
-        MY.ui.switchTab('contacts');
-        toast('联系人已保存');
-      }
+      await MY.chat.openDM(pub, '');
+      toast('已添加好友，开始聊天');
     } catch (e) {
       err.textContent = e && e.message ? e.message : '操作失败';
     } finally { btn.disabled = false; }
@@ -485,13 +492,11 @@
 
     if ($('btnNew')) $('btnNew').onclick = () => openRoomModal('new');
     if ($('btnJoinGroup')) $('btnJoinGroup').onclick = () => openRoomModal('join');
-    if ($('btnNewDM')) $('btnNewDM').onclick = () => openContactModal('dm');
-    if ($('btnAddContact')) $('btnAddContact').onclick = () => openContactModal('contact');
+    if ($('btnNewDM')) $('btnNewDM').onclick = () => openContactModal();
 
     if ($('btnEmptyNew')) $('btnEmptyNew').onclick = () => openRoomModal('new');
     if ($('btnEmptyJoin')) $('btnEmptyJoin').onclick = () => openRoomModal('join');
-    if ($('btnEmptyDM')) $('btnEmptyDM').onclick = () => openContactModal('dm');
-    if ($('btnEmptyContact')) $('btnEmptyContact').onclick = () => openContactModal('contact');
+    if ($('btnEmptyDM')) $('btnEmptyDM').onclick = () => openContactModal();
     if ($('scrollDownBtn')) $('scrollDownBtn').onclick = () => MY.ui.scrollToBottom();
 
     const tabs = $('sideTabs');
@@ -566,6 +571,20 @@
 
     if ($('btnCancelContact')) $('btnCancelContact').onclick = () => $('contactOverlay').classList.add('hidden');
     if ($('btnSaveContact')) $('btnSaveContact').onclick = () => submitContactModal().catch(() => {});
+    if ($('btnCopyMyCode')) {
+      $('btnCopyMyCode').onclick = async () => {
+        const el = $('contactMyCode');
+        const code = el ? el.value : '';
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          toast('好友码已复制');
+        } catch {
+          try { el.select(); document.execCommand('copy'); toast('好友码已复制'); }
+          catch { toast('复制失败，请手动选择'); }
+        }
+      };
+    }
     if ($('contactPubkey')) {
       $('contactPubkey').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); submitContactModal().catch(() => {}); }

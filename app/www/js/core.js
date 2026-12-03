@@ -344,7 +344,7 @@
 
   MY.const = {
     APP_NAME: '密语',
-    VERSION: '1.0.0',
+    VERSION: '1.0.1',
     MAX_TEXT: 4000,
     MAX_FILE: 15 * 1024 * 1024,
     CHUNK_BINARY: 24 * 1024,

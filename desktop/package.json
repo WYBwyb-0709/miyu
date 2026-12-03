@@ -1,7 +1,7 @@
 {
   "name": "miyu-desktop",
   "productName": "密语",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "密语 · 去中心化私密聊天桌面端（内置本机 Nostr 中继）",
   "main": "main.js",
   "author": "Miyu",

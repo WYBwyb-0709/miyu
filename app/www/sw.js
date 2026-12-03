@@ -1,5 +1,5 @@
 /* 密语 PWA Service Worker · 仅缓存应用外壳，不缓存聊天数据 */
-const CACHE = 'miyu-shell-v1.0.0';
+const CACHE = 'miyu-shell-v1.0.1';
 const ASSETS = [
   './',
   './index.html',

@@ -29,8 +29,7 @@
 
     <div class="side-actions">
       <button class="side-btn" id="btnJoinGroup">加入群聊</button>
-      <button class="side-btn primary" id="btnNewDM">发起私聊</button>
-      <button class="side-btn" id="btnAddContact">添加联系人</button>
+      <button class="side-btn primary" id="btnNewDM">加好友</button>
     </div>
 
     <div class="side-tabs" id="sideTabs" role="tablist" aria-label="会话分类">
@@ -96,10 +95,9 @@
       <div class="ew-actions">
         <button class="ew-btn primary" id="btnEmptyNew" type="button">新建群聊</button>
         <button class="ew-btn" id="btnEmptyJoin" type="button">加入群聊</button>
-        <button class="ew-btn" id="btnEmptyDM" type="button">发起私聊</button>
-        <button class="ew-btn" id="btnEmptyContact" type="button">添加联系人</button>
+        <button class="ew-btn" id="btnEmptyDM" type="button">加好友</button>
       </div>
-      <div class="ew-tip">提示：对方只需要你的 64 位公钥，不需要在线。</div>
+      <div class="ew-tip">提示：把好友码发给对方，粘贴即可添加并开始私聊。</div>
     </div>
 
     <div id="messages" aria-label="消息列表"></div>
@@ -132,7 +130,29 @@
 
 <!-- 认证 -->
 <div class="overlay" id="authOverlay">
-  <div class="modal" id="authCreateView" role="dialog" aria-modal="true" aria-labelledby="authCreateTitle">
+  <div class="modal" id="authPhoneView" role="dialog" aria-modal="true" aria-labelledby="authPhoneTitle">
+    <h3 id="authPhoneTitle">手机号登录 / 注册</h3>
+    <p class="desc" id="phoneDesc">手机号只在本机参与生成身份密钥，不做短信验证，也不会上传到服务器。换设备输入同一手机号和密码即可恢复身份。</p>
+    <div class="field">
+      <label>手机号</label>
+      <input id="phoneNumber" maxlength="20" placeholder="例如：13800138000" autocomplete="tel" inputmode="tel" aria-label="手机号">
+    </div>
+    <div class="field">
+      <label>密码</label>
+      <input id="phonePassword" type="password" placeholder="至少 6 位" autocomplete="current-password" aria-label="密码">
+    </div>
+    <div class="field" id="phoneConfirmWrap">
+      <label>确认密码</label>
+      <input id="phonePasswordConfirm" type="password" placeholder="再次输入" autocomplete="new-password" aria-label="确认密码">
+    </div>
+    <div class="modal-error" id="phoneError"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="btnGotoAccount">账号密码登录</button>
+      <button class="btn-primary" id="btnPhoneSubmit">登录 / 注册</button>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="authCreateView" role="dialog" aria-modal="true" aria-labelledby="authCreateTitle">
     <h3 id="authCreateTitle">创建账户</h3>
     <p class="desc">用户名是聊天中显示的名称。密码只用于在本设备加密身份密钥。不需要手机号或邮箱；换设备时用导出的 ncryptsec 凭证恢复。</p>
     <div class="field">
@@ -149,6 +169,7 @@
     </div>
     <div class="modal-error" id="createError"></div>
     <div class="modal-actions">
+      <button class="btn-ghost" id="btnGotoPhoneFromCreate">手机号登录</button>
       <button class="btn-ghost" id="btnGotoImport">导入账户</button>
       <button class="btn-primary" id="btnCreateSubmit">创建并进入</button>
     </div>
@@ -163,6 +184,7 @@
     </div>
     <div class="modal-error" id="unlockError"></div>
     <div class="modal-actions">
+      <button class="btn-ghost" id="btnGotoPhoneFromUnlock">手机号登录</button>
       <button class="btn-ghost" id="btnGotoImportFromUnlock">导入其他账户</button>
       <button class="btn-primary" id="btnUnlockSubmit">解锁</button>
     </div>
@@ -212,23 +234,24 @@
   </div>
 </div>
 
-<!-- 添加联系人 -->
+<!-- 加好友 -->
 <div class="overlay hidden" id="contactOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
-    <h3 id="contactModalTitle">添加联系人</h3>
-    <p class="desc" id="contactModalDesc">粘贴对方的 64 位 Nostr 公钥。对方不需要在线，公钥即地址。</p>
+    <h3 id="contactModalTitle">加好友</h3>
+    <p class="desc" id="contactModalDesc">粘贴好友码（npub 或 64 位公钥），添加后直接开始私聊。对方不需要在线。</p>
     <div class="field">
-      <label>公钥 / PUBKEY HEX</label>
-      <input id="contactPubkey" maxlength="64" placeholder="64 位十六进制公钥" autocomplete="off" spellcheck="false" aria-label="对方公钥">
+      <label>好友码 / npub / 公钥</label>
+      <input id="contactPubkey" maxlength="80" placeholder="npub1… 或 64 位十六进制" autocomplete="off" spellcheck="false" aria-label="好友码">
     </div>
     <div class="field">
-      <label>备注名（可选）</label>
-      <input id="contactAlias" maxlength="24" placeholder="例如：老王" autocomplete="off" aria-label="备注名（可选）">
+      <label>我的好友码</label>
+      <input id="contactMyCode" readonly placeholder="登录后生成" aria-label="我的好友码">
     </div>
     <div class="modal-error" id="contactError"></div>
     <div class="modal-actions">
+      <button class="btn-ghost" id="btnCopyMyCode" type="button">复制我的好友码</button>
       <button class="btn-ghost" id="btnCancelContact">取消</button>
-      <button class="btn-primary" id="btnSaveContact">保存并私聊</button>
+      <button class="btn-primary" id="btnSaveContact">添加并私聊</button>
     </div>
   </div>
 </div>
@@ -423,7 +446,7 @@
     <div class="section-label">关于</div>
     <div class="settings-row">
       <div class="grow">
-        <div class="title">密语 <span id="appVersion">1.0.0</span></div>
+        <div class="title">密语 <span id="appVersion">1.0.1</span></div>
         <div class="desc">Nostr NIP-01 / NIP-09 / NIP-44 / NIP-49 / NIP-59 · 本机优先</div>
       </div>
       <button class="mini-btn" id="btnOpenDataDir" style="display:none">数据目录</button>
