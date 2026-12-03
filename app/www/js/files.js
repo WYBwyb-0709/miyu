@@ -204,8 +204,14 @@
       MY.ui.toast(`${missing.size} 个分片未送达，可稍后重试`);
     }
 
-    const cache = { roomId: room.id, mid, total, events, missing, file, createdAt: Date.now() };
+    const cache = { roomId: room.id, mid, total, events, missing, createdAt: Date.now() };
     sentCache.set(cacheKey(room.id, mid), cache);
+    /* 只保留最近若干次发送的分片缓存，避免长期发送大文件导致内存持续上涨；更早的重试走 outbox */
+    while (sentCache.size > 16) {
+      const oldest = sentCache.keys().next().value;
+      if (oldest === cacheKey(room.id, mid)) break;
+      sentCache.delete(oldest);
+    }
     if (total <= 800) {
       MY.store.outboxSet(`sent:${mid}`, {
         roomId: room.id, mid, total, events,
